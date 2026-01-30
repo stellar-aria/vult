@@ -1,0 +1,258 @@
+#![allow(unused)]
+#![allow(non_snake_case)]
+#![allow(non_upper_case_globals)]
+#![allow(non_camel_case_types)]
+#![allow(dead_code)]
+
+// Runtime helper functions
+#[inline]
+fn clip_f32(value: f32, min: f32, max: f32) -> f32 {
+    value.clamp(min, max)
+}
+
+#[inline]
+fn clip_i32(value: i32, min: i32, max: i32) -> i32 {
+    value.clamp(min, max)
+}
+
+#[inline]
+fn f32_to_i32(value: f32) -> i32 {
+    value as i32
+}
+
+#[inline]
+fn i32_to_f32(value: i32) -> f32 {
+    value as f32
+}
+
+#[inline]
+fn f64_to_i32(value: f64) -> i32 {
+    value as i32
+}
+
+#[inline]
+fn eps_f32() -> f32 {
+    f32::EPSILON
+}
+
+#[inline]
+fn pi_f32() -> f32 {
+    std::f32::consts::PI
+}
+
+#[inline]
+fn random_f32() -> f32 {
+    // Simple pseudo-random number generator (LCG)
+    // Note: This is not cryptographically secure, but suitable for audio/DSP
+    use std::cell::Cell;
+    thread_local! {
+        static SEED: Cell<u32> = Cell::new(0x12345678);
+    }
+    SEED.with(|seed| {
+        let s = seed.get();
+        let next = s.wrapping_mul(1103515245).wrapping_add(12345);
+        seed.set(next);
+        ((next >> 16) & 0x7fff) as f32 / 32768.0
+    })
+}
+
+#[inline]
+fn mac_f32(x: f32, y: f32, z: f32) -> f32 {
+    x + (y * z)
+}
+
+#[inline]
+fn msu_f32(x: f32, y: f32, z: f32) -> f32 {
+    -x + (y * z)
+}
+
+#[inline]
+fn samplerate_f32() -> f32 {
+    // Default sample rate - should be overridden in real applications
+    44100.0
+}
+
+#[inline]
+fn set_f32(a: &mut [f32], i: i32, v: f32) {
+    a[i as usize] = v;
+}
+
+#[inline]
+fn get_f32(a: &[f32], i: i32) -> f32 {
+    a[i as usize]
+}
+
+#[inline]
+fn set_i32(a: &mut [i32], i: i32, v: i32) {
+    a[i as usize] = v;
+}
+
+#[inline]
+fn get_i32(a: &[i32], i: i32) -> i32 {
+    a[i as usize]
+}
+
+#[inline]
+fn set_bool(a: &mut [bool], i: i32, v: bool) {
+    a[i as usize] = v;
+}
+
+#[inline]
+fn get_bool(a: &[bool], i: i32) -> bool {
+    a[i as usize]
+}
+
+#[derive(Clone, Default)]
+pub struct Phasedist__ctx_type_0 {
+   pub x: f32,
+}
+
+pub type Phasedist_smooth_type = Phasedist__ctx_type_0;
+pub fn _ctx_type_0_init() -> Phasedist__ctx_type_0 {
+   let mut _ctx: Phasedist__ctx_type_0 = Phasedist__ctx_type_0::default();
+   _ctx.x = 0.0;
+   return _ctx;
+}
+
+pub fn smooth_init_constructor() -> Phasedist__ctx_type_0 {
+   return _ctx_type_0_init();
+}
+pub fn smooth(_ctx: &mut Phasedist__ctx_type_0, input: f32) -> f32 {
+   _ctx.x = (_ctx.x + (0.005 * (input + (- _ctx.x))));
+   return _ctx.x;
+}
+
+#[derive(Clone, Default)]
+pub struct Phasedist__ctx_type_1 {
+   pub pre_x: f32,
+}
+
+pub type Phasedist_change_type = Phasedist__ctx_type_1;
+pub fn _ctx_type_1_init() -> Phasedist__ctx_type_1 {
+   let mut _ctx: Phasedist__ctx_type_1 = Phasedist__ctx_type_1::default();
+   _ctx.pre_x = 0.0;
+   return _ctx;
+}
+
+pub fn change_init_constructor() -> Phasedist__ctx_type_1 {
+   return _ctx_type_1_init();
+}
+pub fn change(_ctx: &mut Phasedist__ctx_type_1, x: f32) -> bool {
+   let mut v: bool = (_ctx.pre_x != x);
+   _ctx.pre_x = x;
+   return v;
+}
+
+pub fn pitch_to_rate(d: f32) -> f32 {
+   return (0.0001854 * f32::exp((0.0577623 * d)));
+}
+#[derive(Clone, Default)]
+pub struct Phasedist__ctx_type_3 {
+   pub rate: f32,
+   pub phase: f32,
+   pub _inst11a: Phasedist__ctx_type_1,
+}
+
+pub type Phasedist_phasor_type = Phasedist__ctx_type_3;
+pub fn _ctx_type_3_init() -> Phasedist__ctx_type_3 {
+   let mut _ctx: Phasedist__ctx_type_3 = Phasedist__ctx_type_3::default();
+   _ctx.rate = 0.0;
+   _ctx.phase = 0.0;
+   _ctx._inst11a = _ctx_type_1_init();
+   return _ctx;
+}
+
+pub fn phasor_init_constructor() -> Phasedist__ctx_type_3 {
+   return _ctx_type_3_init();
+}
+pub fn phasor(_ctx: &mut Phasedist__ctx_type_3, pitch: f32, reset: bool) -> f32 {
+   if change(&mut _ctx._inst11a,pitch) {
+      _ctx.rate = pitch_to_rate(pitch);
+   }
+   if reset {
+      _ctx.phase = 0.0;
+   } else {
+      _ctx.phase = (_ctx.phase + _ctx.rate);
+   }
+   if (_ctx.phase > 1.) {
+      _ctx.phase = (-1. + _ctx.phase);
+   }
+   return _ctx.phase;
+}
+
+#[derive(Clone, Default)]
+pub struct Phasedist__ctx_type_4 {
+   pub volume: f32,
+   pub pre_phase1: f32,
+   pub pitch: f32,
+   pub detune: f32,
+   pub _inst4b6: Phasedist__ctx_type_0,
+   pub _inst339: Phasedist__ctx_type_3,
+   pub _inst2b6: Phasedist__ctx_type_0,
+   pub _inst139: Phasedist__ctx_type_3,
+}
+
+pub type Phasedist_process_type = Phasedist__ctx_type_4;
+pub fn _ctx_type_4_init() -> Phasedist__ctx_type_4 {
+   let mut _ctx: Phasedist__ctx_type_4 = Phasedist__ctx_type_4::default();
+   _ctx.volume = 0.0;
+   _ctx.pre_phase1 = 0.0;
+   _ctx.pitch = 0.0;
+   _ctx.detune = 0.0;
+   _ctx._inst4b6 = _ctx_type_0_init();
+   _ctx._inst339 = _ctx_type_3_init();
+   _ctx._inst2b6 = _ctx_type_0_init();
+   _ctx._inst139 = _ctx_type_3_init();
+   return _ctx;
+}
+
+pub fn process_init_constructor() -> Phasedist__ctx_type_4 {
+   return _ctx_type_4_init();
+}
+pub fn process(_ctx: &mut Phasedist__ctx_type_4, input: f32) -> f32 {
+   let mut phase1: f32 = phasor(&mut _ctx._inst139,_ctx.pitch,false);
+   let mut comp: f32 = (1. + (- phase1));
+   let mut reset: bool = ((_ctx.pre_phase1 + (- phase1)) > 0.5);
+   _ctx.pre_phase1 = phase1;
+   let mut phase2: f32 = phasor(&mut _ctx._inst339,(_ctx.pitch + (32. * smooth(&mut _ctx._inst2b6,_ctx.detune))),reset);
+   let mut sine: f32 = f32::sin((6.2831854 * phase2));
+   return (comp * sine * smooth(&mut _ctx._inst4b6,_ctx.volume));
+}
+
+pub type Phasedist_noteOn_type = Phasedist__ctx_type_4;
+pub fn note_on_init_constructor() -> Phasedist__ctx_type_4 {
+   return _ctx_type_4_init();
+}
+pub fn note_on(_ctx: &mut Phasedist__ctx_type_4, note: i32, velocity: i32, channel: i32) -> () {
+   _ctx.pitch = i32_to_f32(note);
+}
+pub type Phasedist_noteOff_type = Phasedist__ctx_type_4;
+pub fn note_off_init_constructor() -> Phasedist__ctx_type_4 {
+   return _ctx_type_4_init();
+}
+pub fn note_off(_ctx: &mut Phasedist__ctx_type_4, note: i32, channel: i32) -> () {
+}
+
+pub type Phasedist_controlChange_type = Phasedist__ctx_type_4;
+pub fn control_change_init_constructor() -> Phasedist__ctx_type_4 {
+   return _ctx_type_4_init();
+}
+pub fn control_change(_ctx: &mut Phasedist__ctx_type_4, control: i32, value: i32, channel: i32) -> () {
+   if (control == 30) {
+      _ctx.volume = (0.0078741 * i32_to_f32(value));
+   }
+   if (control == 31) {
+      _ctx.detune = (0.0078741 * i32_to_f32(value));
+   }
+}
+
+pub type Phasedist_default_type = Phasedist__ctx_type_4;
+pub fn default_init_constructor() -> Phasedist__ctx_type_4 {
+   return _ctx_type_4_init();
+}
+pub fn default(_ctx: &mut Phasedist__ctx_type_4) -> () {
+   _ctx.volume = 1.;
+   _ctx.pitch = 45.;
+   _ctx.detune = 0.0;
+}
+

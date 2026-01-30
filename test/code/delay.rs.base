@@ -1,0 +1,510 @@
+#![allow(unused)]
+#![allow(non_snake_case)]
+#![allow(non_upper_case_globals)]
+#![allow(non_camel_case_types)]
+#![allow(dead_code)]
+
+// Runtime helper functions
+#[inline]
+fn clip_f32(value: f32, min: f32, max: f32) -> f32 {
+    value.clamp(min, max)
+}
+
+#[inline]
+fn clip_i32(value: i32, min: i32, max: i32) -> i32 {
+    value.clamp(min, max)
+}
+
+#[inline]
+fn f32_to_i32(value: f32) -> i32 {
+    value as i32
+}
+
+#[inline]
+fn i32_to_f32(value: i32) -> f32 {
+    value as f32
+}
+
+#[inline]
+fn f64_to_i32(value: f64) -> i32 {
+    value as i32
+}
+
+#[inline]
+fn eps_f32() -> f32 {
+    f32::EPSILON
+}
+
+#[inline]
+fn pi_f32() -> f32 {
+    std::f32::consts::PI
+}
+
+#[inline]
+fn random_f32() -> f32 {
+    // Simple pseudo-random number generator (LCG)
+    // Note: This is not cryptographically secure, but suitable for audio/DSP
+    use std::cell::Cell;
+    thread_local! {
+        static SEED: Cell<u32> = Cell::new(0x12345678);
+    }
+    SEED.with(|seed| {
+        let s = seed.get();
+        let next = s.wrapping_mul(1103515245).wrapping_add(12345);
+        seed.set(next);
+        ((next >> 16) & 0x7fff) as f32 / 32768.0
+    })
+}
+
+#[inline]
+fn mac_f32(x: f32, y: f32, z: f32) -> f32 {
+    x + (y * z)
+}
+
+#[inline]
+fn msu_f32(x: f32, y: f32, z: f32) -> f32 {
+    -x + (y * z)
+}
+
+#[inline]
+fn samplerate_f32() -> f32 {
+    // Default sample rate - should be overridden in real applications
+    44100.0
+}
+
+#[inline]
+fn set_f32(a: &mut [f32], i: i32, v: f32) {
+    a[i as usize] = v;
+}
+
+#[inline]
+fn get_f32(a: &[f32], i: i32) -> f32 {
+    a[i as usize]
+}
+
+#[inline]
+fn set_i32(a: &mut [i32], i: i32, v: i32) {
+    a[i as usize] = v;
+}
+
+#[inline]
+fn get_i32(a: &[i32], i: i32) -> i32 {
+    a[i as usize]
+}
+
+#[inline]
+fn set_bool(a: &mut [bool], i: i32, v: bool) {
+    a[i as usize] = v;
+}
+
+#[inline]
+fn get_bool(a: &[bool], i: i32) -> bool {
+    a[i as usize]
+}
+
+#[derive(Clone, Default)]
+pub struct Delay__ctx_type_0 {
+   pub x: f32,
+}
+
+pub type Delay_smooth_type = Delay__ctx_type_0;
+pub fn _ctx_type_0_init() -> Delay__ctx_type_0 {
+   let mut _ctx: Delay__ctx_type_0 = Delay__ctx_type_0::default();
+   _ctx.x = 0.0;
+   return _ctx;
+}
+
+pub fn smooth_init_constructor() -> Delay__ctx_type_0 {
+   return _ctx_type_0_init();
+}
+pub fn smooth(_ctx: &mut Delay__ctx_type_0, input: f32) -> f32 {
+   _ctx.x = (_ctx.x + (0.005 * (input + (- _ctx.x))));
+   return _ctx.x;
+}
+
+#[derive(Clone, Default)]
+pub struct Delay__ctx_type_1 {
+   pub pre_x: f32,
+}
+
+pub type Delay_change_type = Delay__ctx_type_1;
+pub fn _ctx_type_1_init() -> Delay__ctx_type_1 {
+   let mut _ctx: Delay__ctx_type_1 = Delay__ctx_type_1::default();
+   _ctx.pre_x = 0.0;
+   return _ctx;
+}
+
+pub fn change_init_constructor() -> Delay__ctx_type_1 {
+   return _ctx_type_1_init();
+}
+pub fn change(_ctx: &mut Delay__ctx_type_1, x: f32) -> bool {
+   let mut v: bool = (_ctx.pre_x != x);
+   _ctx.pre_x = x;
+   return v;
+}
+
+#[derive(Clone, Default)]
+pub struct Delay__ctx_type_2 {
+   pub pre_x: bool,
+}
+
+pub type Delay_edge_type = Delay__ctx_type_2;
+pub fn _ctx_type_2_init() -> Delay__ctx_type_2 {
+   let mut _ctx: Delay__ctx_type_2 = Delay__ctx_type_2::default();
+   _ctx.pre_x = false;
+   return _ctx;
+}
+
+pub fn edge_init_constructor() -> Delay__ctx_type_2 {
+   return _ctx_type_2_init();
+}
+pub fn edge(_ctx: &mut Delay__ctx_type_2, x: bool) -> bool {
+   let mut v: bool = ((_ctx.pre_x != x) && (_ctx.pre_x == false));
+   _ctx.pre_x = x;
+   return v;
+}
+
+#[derive(Clone, Default)]
+pub struct Delay__ctx_type_3 {
+   pub count: i32,
+}
+
+pub type Delay_each_type = Delay__ctx_type_3;
+pub fn _ctx_type_3_init() -> Delay__ctx_type_3 {
+   let mut _ctx: Delay__ctx_type_3 = Delay__ctx_type_3::default();
+   _ctx.count = 0;
+   return _ctx;
+}
+
+pub fn each_init_constructor() -> Delay__ctx_type_3 {
+   return _ctx_type_3_init();
+}
+pub fn each(_ctx: &mut Delay__ctx_type_3, n: i32) -> bool {
+   let mut ret: bool = (_ctx.count == 0);
+   _ctx.count = ((1 + _ctx.count) % n);
+   return ret;
+}
+
+pub fn pitch_to_rate(d: f32) -> f32 {
+   return (0.0001854 * f32::exp((0.0577623 * d)));
+}
+#[derive(Clone, Default)]
+pub struct Delay__ctx_type_5 {
+   pub rate: f32,
+   pub phase: f32,
+   pub _inst1d: Delay__ctx_type_1,
+}
+
+pub type Delay_phasor_type = Delay__ctx_type_5;
+pub fn _ctx_type_5_init() -> Delay__ctx_type_5 {
+   let mut _ctx: Delay__ctx_type_5 = Delay__ctx_type_5::default();
+   _ctx.rate = 0.0;
+   _ctx.phase = 0.0;
+   _ctx._inst1d = _ctx_type_1_init();
+   return _ctx;
+}
+
+pub fn phasor_init_constructor() -> Delay__ctx_type_5 {
+   return _ctx_type_5_init();
+}
+pub fn phasor(_ctx: &mut Delay__ctx_type_5, pitch: f32, reset: bool) -> f32 {
+   if change(&mut _ctx._inst1d,pitch) {
+      _ctx.rate = pitch_to_rate(pitch);
+   }
+   if reset {
+      _ctx.phase = 0.0;
+   } else {
+      _ctx.phase = ((_ctx.phase + _ctx.rate) % 1.);
+   }
+   return _ctx.phase;
+}
+
+#[derive(Clone, Default)]
+pub struct Delay__ctx_type_6 {
+   pub phase: f32,
+   pub _inst13e: Delay__ctx_type_2,
+}
+
+pub type Delay_lfo_type = Delay__ctx_type_6;
+pub fn _ctx_type_6_init() -> Delay__ctx_type_6 {
+   let mut _ctx: Delay__ctx_type_6 = Delay__ctx_type_6::default();
+   _ctx.phase = 0.0;
+   _ctx._inst13e = _ctx_type_2_init();
+   return _ctx;
+}
+
+pub fn lfo_init_constructor() -> Delay__ctx_type_6 {
+   return _ctx_type_6_init();
+}
+pub fn lfo(_ctx: &mut Delay__ctx_type_6, f: f32, gate: bool) -> f32 {
+   let mut rate: f32 = (0.0002268 * f);
+   if edge(&mut _ctx._inst13e,gate) {
+      _ctx.phase = 0.0;
+   }
+   _ctx.phase = (_ctx.phase + rate);
+   if (_ctx.phase > 1.) {
+      _ctx.phase = (-1. + _ctx.phase);
+   }
+   return (-0.5 + f32::sin((6.2831854 * _ctx.phase)));
+}
+
+#[derive(Clone, Default)]
+pub struct Delay__ctx_type_7 {
+   pub pre_phase1: f32,
+   pub _inst37d: Delay__ctx_type_5,
+   pub _inst295: Delay__ctx_type_0,
+   pub _inst17d: Delay__ctx_type_5,
+}
+
+pub type Delay_phd_osc_type = Delay__ctx_type_7;
+pub fn _ctx_type_7_init() -> Delay__ctx_type_7 {
+   let mut _ctx: Delay__ctx_type_7 = Delay__ctx_type_7::default();
+   _ctx.pre_phase1 = 0.0;
+   _ctx._inst37d = _ctx_type_5_init();
+   _ctx._inst295 = _ctx_type_0_init();
+   _ctx._inst17d = _ctx_type_5_init();
+   return _ctx;
+}
+
+pub fn phd_osc_init_constructor() -> Delay__ctx_type_7 {
+   return _ctx_type_7_init();
+}
+pub fn phd_osc(_ctx: &mut Delay__ctx_type_7, pitch: f32, detune: f32) -> f32 {
+   let mut phase1: f32 = phasor(&mut _ctx._inst17d,pitch,false);
+   let mut comp: f32 = (1. + (- phase1));
+   let mut reset: bool = ((_ctx.pre_phase1 + (- phase1)) > 0.5);
+   _ctx.pre_phase1 = phase1;
+   let mut phase2: f32 = phasor(&mut _ctx._inst37d,(pitch + (32. * smooth(&mut _ctx._inst295,detune))),reset);
+   let mut sine: f32 = f32::sin((6.2831854 * phase2));
+   return (comp * sine);
+}
+
+#[derive(Clone)]
+pub struct Delay__ctx_type_8 {
+   pub write_pos: i32,
+   pub buffer: [f32; 30000],
+}
+
+
+impl Default for Delay__ctx_type_8 {
+    fn default() -> Self {
+        Self {
+            
+   write_pos: i32::default(),
+   buffer: [f32::default(); 30000],
+
+        }
+    }
+}
+pub type Delay_delay_type = Delay__ctx_type_8;
+pub fn _ctx_type_8_init() -> Delay__ctx_type_8 {
+   let mut _ctx: Delay__ctx_type_8 = Delay__ctx_type_8::default();
+   _ctx.write_pos = 0;
+   _ctx.buffer = [0.0; 30000];
+   return _ctx;
+}
+
+pub fn delay_init_constructor() -> Delay__ctx_type_8 {
+   return _ctx_type_8_init();
+}
+pub fn delay(_ctx: &mut Delay__ctx_type_8, x: f32, mut time: f32, mut feedback: f32) -> f32 {
+   time = clip_f32(time,0.0,1.);
+   feedback = clip_f32(feedback,0.0,1.);
+   let mut index_r: f32 = (30000. * time);
+   let mut index_i: i32 = f32_to_i32(f32::floor(index_r));
+   let mut delta: i32 = (_ctx.write_pos + (- index_i));
+   let mut read_pos: i32 = i32::default();
+   if (delta < 0) {
+      read_pos = (30000 + delta);
+   } else {
+      read_pos = delta;
+   }
+   let mut decimal: f32 = (index_r + (- i32_to_f32(index_i)));
+   let mut x1: f32 = get_f32(&_ctx.buffer,read_pos);
+   let mut x2: f32 = get_f32(&_ctx.buffer,((1 + read_pos) % 30000));
+   let mut ret: f32 = (x1 + (decimal * (x2 + (- x1))));
+   _ctx.write_pos = ((1 + _ctx.write_pos) % 30000);
+   set_f32(&mut _ctx.buffer,_ctx.write_pos,clip_f32((x + (feedback * ret)),-1.,1.));
+   return ret;
+}
+
+#[derive(Clone, Default)]
+pub struct Delay__ctx_type_9 {
+   pub pre: i32,
+   pub notes: [i32; 4],
+   pub count: i32,
+}
+
+pub type Delay_mono_noteOn_type = Delay__ctx_type_9;
+pub fn _ctx_type_9_init() -> Delay__ctx_type_9 {
+   let mut _ctx: Delay__ctx_type_9 = Delay__ctx_type_9::default();
+   _ctx.pre = 0;
+   _ctx.notes = [0; 4];
+   _ctx.count = 0;
+   return _ctx;
+}
+
+pub fn mono_note_on_init_constructor() -> Delay__ctx_type_9 {
+   return _ctx_type_9_init();
+}
+pub fn mono_note_on(_ctx: &mut Delay__ctx_type_9, n: i32) -> i32 {
+   if (_ctx.count < 4) {
+      set_i32(&mut _ctx.notes,_ctx.count,n);
+      _ctx.pre = n;
+      if (_ctx.count < 4) {
+         _ctx.count = (1 + _ctx.count);
+      }
+   }
+   return _ctx.pre;
+}
+
+pub type Delay_mono_noteOff_type = Delay__ctx_type_9;
+pub fn mono_note_off_init_constructor() -> Delay__ctx_type_9 {
+   return _ctx_type_9_init();
+}
+pub fn mono_note_off(_ctx: &mut Delay__ctx_type_9, n: i32) -> i32 {
+   let mut found: bool = false;
+   let mut pos: i32 = i32::default();
+   let mut i: i32 = 0;
+   if (_ctx.count == 0) {
+      return _ctx.pre;
+   }
+   while ((i < 4) && !(found)) {
+      if (get_i32(&_ctx.notes,i) == n) {
+         pos = i;
+         found = true;
+      }
+      i = (1 + i);
+   }
+   if found {
+      let mut k: i32 = (1 + pos);
+      while (k < 4) {
+         _ctx.notes[((-1) + k) as usize] = _ctx.notes[k as usize];
+         k = (1 + k);
+      }
+      if (found && (_ctx.count > 0)) {
+         _ctx.count = ((-1) + _ctx.count);
+         _ctx.pre = get_i32(&_ctx.notes,((-1) + _ctx.count));
+      }
+   }
+   return _ctx.pre;
+}
+
+pub type Delay_mono_isGateOn_type = Delay__ctx_type_9;
+pub fn mono_is_gate_on_init_constructor() -> Delay__ctx_type_9 {
+   return _ctx_type_9_init();
+}
+pub fn mono_is_gate_on(_ctx: &mut Delay__ctx_type_9) -> bool {
+   return (_ctx.count > 0);
+}
+#[derive(Clone, Default)]
+pub struct Delay__ctx_type_10 {
+   pub volume: f32,
+   pub time: f32,
+   pub pitch: f32,
+   pub notes: Delay__ctx_type_9,
+   pub lfo_rate: f32,
+   pub lfo_amt: f32,
+   pub feedback: f32,
+   pub detune: f32,
+   pub _inst686: Delay__ctx_type_8,
+   pub _inst595: Delay__ctx_type_0,
+   pub _inst495: Delay__ctx_type_0,
+   pub _inst395: Delay__ctx_type_0,
+   pub _inst2ba: Delay__ctx_type_7,
+   pub _inst15e: Delay__ctx_type_6,
+}
+
+pub type Delay_process_type = Delay__ctx_type_10;
+pub fn _ctx_type_10_init() -> Delay__ctx_type_10 {
+   let mut _ctx: Delay__ctx_type_10 = Delay__ctx_type_10::default();
+   _ctx.volume = 0.0;
+   _ctx.time = 0.0;
+   _ctx.pitch = 0.0;
+   _ctx.notes = _ctx_type_9_init();
+   _ctx.lfo_rate = 0.0;
+   _ctx.lfo_amt = 0.0;
+   _ctx.feedback = 0.0;
+   _ctx.detune = 0.0;
+   _ctx._inst686 = _ctx_type_8_init();
+   _ctx._inst595 = _ctx_type_0_init();
+   _ctx._inst495 = _ctx_type_0_init();
+   _ctx._inst395 = _ctx_type_0_init();
+   _ctx._inst2ba = _ctx_type_7_init();
+   _ctx._inst15e = _ctx_type_6_init();
+   return _ctx;
+}
+
+pub fn process_init_constructor() -> Delay__ctx_type_10 {
+   return _ctx_type_10_init();
+}
+pub fn process(_ctx: &mut Delay__ctx_type_10, input: f32) -> f32 {
+   let mut gate: bool = mono_is_gate_on(&mut _ctx.notes);
+   let mut lfo_val: f32 = (_ctx.lfo_amt * lfo(&mut _ctx._inst15e,_ctx.lfo_rate,gate));
+   let mut o1: f32 = phd_osc(&mut _ctx._inst2ba,_ctx.pitch,(_ctx.detune + lfo_val));
+   let mut amp: f32 = f32::default();
+   let mut _if_7: f32 = f32::default();
+   if gate {
+      _if_7 = 1.;
+   } else {
+      _if_7 = 0.0;
+   }
+   amp = smooth(&mut _ctx._inst395,_if_7);
+   let mut osc_out: f32 = (amp * o1);
+   let mut delay_out: f32 = delay(&mut _ctx._inst686,osc_out,smooth(&mut _ctx._inst495,_ctx.time),smooth(&mut _ctx._inst595,_ctx.feedback));
+   return (0.5 * _ctx.volume * (delay_out + osc_out));
+}
+
+pub type Delay_noteOn_type = Delay__ctx_type_10;
+pub fn note_on_init_constructor() -> Delay__ctx_type_10 {
+   return _ctx_type_10_init();
+}
+pub fn note_on(_ctx: &mut Delay__ctx_type_10, note: i32, velocity: i32, channel: i32) -> () {
+   _ctx.pitch = i32_to_f32(mono_note_on(&mut _ctx.notes,note));
+}
+pub type Delay_noteOff_type = Delay__ctx_type_10;
+pub fn note_off_init_constructor() -> Delay__ctx_type_10 {
+   return _ctx_type_10_init();
+}
+pub fn note_off(_ctx: &mut Delay__ctx_type_10, note: i32, channel: i32) -> () {
+   _ctx.pitch = i32_to_f32(mono_note_off(&mut _ctx.notes,note));
+}
+pub type Delay_controlChange_type = Delay__ctx_type_10;
+pub fn control_change_init_constructor() -> Delay__ctx_type_10 {
+   return _ctx_type_10_init();
+}
+pub fn control_change(_ctx: &mut Delay__ctx_type_10, control: i32, value: f32, channel: i32) -> () {
+   if (control == 30) {
+      _ctx.volume = (0.0078741 * value);
+   }
+   if (control == 31) {
+      _ctx.detune = (0.0078741 * value);
+   }
+   if (control == 32) {
+      _ctx.lfo_rate = (0.0078741 * value);
+   }
+   if (control == 33) {
+      _ctx.lfo_amt = (2. * (-0.5 + (0.0078741 * value)));
+   }
+   if (control == 34) {
+      _ctx.time = (0.0078741 * value);
+   }
+   if (control == 35) {
+      _ctx.feedback = (0.0078741 * value);
+   }
+}
+
+pub type Delay_default_type = Delay__ctx_type_10;
+pub fn default_init_constructor() -> Delay__ctx_type_10 {
+   return _ctx_type_10_init();
+}
+pub fn default(_ctx: &mut Delay__ctx_type_10) -> () {
+   _ctx.volume = 1.;
+   _ctx.pitch = 45.;
+   _ctx.detune = 0.8;
+   _ctx.lfo_rate = 0.0700001;
+   _ctx.lfo_amt = -0.8;
+   _ctx.time = 0.5;
+   _ctx.feedback = 0.5;
+}
+

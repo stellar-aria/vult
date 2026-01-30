@@ -1,0 +1,634 @@
+#![allow(unused)]
+#![allow(non_snake_case)]
+#![allow(non_upper_case_globals)]
+#![allow(non_camel_case_types)]
+#![allow(dead_code)]
+
+// Runtime helper functions
+#[inline]
+fn clip_f32(value: f32, min: f32, max: f32) -> f32 {
+    value.clamp(min, max)
+}
+
+#[inline]
+fn clip_i32(value: i32, min: i32, max: i32) -> i32 {
+    value.clamp(min, max)
+}
+
+#[inline]
+fn f32_to_i32(value: f32) -> i32 {
+    value as i32
+}
+
+#[inline]
+fn i32_to_f32(value: i32) -> f32 {
+    value as f32
+}
+
+#[inline]
+fn f64_to_i32(value: f64) -> i32 {
+    value as i32
+}
+
+#[inline]
+fn eps_f32() -> f32 {
+    f32::EPSILON
+}
+
+#[inline]
+fn pi_f32() -> f32 {
+    std::f32::consts::PI
+}
+
+#[inline]
+fn random_f32() -> f32 {
+    // Simple pseudo-random number generator (LCG)
+    // Note: This is not cryptographically secure, but suitable for audio/DSP
+    use std::cell::Cell;
+    thread_local! {
+        static SEED: Cell<u32> = Cell::new(0x12345678);
+    }
+    SEED.with(|seed| {
+        let s = seed.get();
+        let next = s.wrapping_mul(1103515245).wrapping_add(12345);
+        seed.set(next);
+        ((next >> 16) & 0x7fff) as f32 / 32768.0
+    })
+}
+
+#[inline]
+fn mac_f32(x: f32, y: f32, z: f32) -> f32 {
+    x + (y * z)
+}
+
+#[inline]
+fn msu_f32(x: f32, y: f32, z: f32) -> f32 {
+    -x + (y * z)
+}
+
+#[inline]
+fn samplerate_f32() -> f32 {
+    // Default sample rate - should be overridden in real applications
+    44100.0
+}
+
+#[inline]
+fn set_f32(a: &mut [f32], i: i32, v: f32) {
+    a[i as usize] = v;
+}
+
+#[inline]
+fn get_f32(a: &[f32], i: i32) -> f32 {
+    a[i as usize]
+}
+
+#[inline]
+fn set_i32(a: &mut [i32], i: i32, v: i32) {
+    a[i as usize] = v;
+}
+
+#[inline]
+fn get_i32(a: &[i32], i: i32) -> i32 {
+    a[i as usize]
+}
+
+#[inline]
+fn set_bool(a: &mut [bool], i: i32, v: bool) {
+    a[i as usize] = v;
+}
+
+#[inline]
+fn get_bool(a: &[bool], i: i32) -> bool {
+    a[i as usize]
+}
+
+pub fn min_fixed() -> f32 {
+   return 1.53e-05;
+}
+#[derive(Clone, Default)]
+pub struct Synth2__ctx_type_1 {
+   pub pre_x: f32,
+}
+
+pub type Synth2_change_type = Synth2__ctx_type_1;
+pub fn _ctx_type_1_init() -> Synth2__ctx_type_1 {
+   let mut _ctx: Synth2__ctx_type_1 = Synth2__ctx_type_1::default();
+   _ctx.pre_x = 0.0;
+   return _ctx;
+}
+
+pub fn change_init_constructor() -> Synth2__ctx_type_1 {
+   return _ctx_type_1_init();
+}
+pub fn change(_ctx: &mut Synth2__ctx_type_1, x: f32) -> bool {
+   let mut v: bool = (_ctx.pre_x != x);
+   _ctx.pre_x = x;
+   return v;
+}
+
+#[derive(Clone, Default)]
+pub struct Synth2__ctx_type_2 {
+   pub pre_x: bool,
+}
+
+pub type Synth2_bchange_type = Synth2__ctx_type_2;
+pub fn _ctx_type_2_init() -> Synth2__ctx_type_2 {
+   let mut _ctx: Synth2__ctx_type_2 = Synth2__ctx_type_2::default();
+   _ctx.pre_x = false;
+   return _ctx;
+}
+
+pub fn bchange_init_constructor() -> Synth2__ctx_type_2 {
+   return _ctx_type_2_init();
+}
+pub fn bchange(_ctx: &mut Synth2__ctx_type_2, x: bool) -> bool {
+   let mut v: bool = (_ctx.pre_x != x);
+   _ctx.pre_x = x;
+   return v;
+}
+
+#[derive(Clone, Default)]
+pub struct Synth2__ctx_type_3 {
+   pub pre_x: bool,
+}
+
+pub type Synth2_edge_type = Synth2__ctx_type_3;
+pub fn _ctx_type_3_init() -> Synth2__ctx_type_3 {
+   let mut _ctx: Synth2__ctx_type_3 = Synth2__ctx_type_3::default();
+   _ctx.pre_x = false;
+   return _ctx;
+}
+
+pub fn edge_init_constructor() -> Synth2__ctx_type_3 {
+   return _ctx_type_3_init();
+}
+pub fn edge(_ctx: &mut Synth2__ctx_type_3, x: bool) -> bool {
+   let mut v: bool = ((_ctx.pre_x != x) && (_ctx.pre_x == true));
+   _ctx.pre_x = x;
+   return v;
+}
+
+#[derive(Clone, Default)]
+pub struct Synth2__ctx_type_4 {
+   pub count: i32,
+}
+
+pub type Synth2_each_type = Synth2__ctx_type_4;
+pub fn _ctx_type_4_init() -> Synth2__ctx_type_4 {
+   let mut _ctx: Synth2__ctx_type_4 = Synth2__ctx_type_4::default();
+   _ctx.count = 0;
+   return _ctx;
+}
+
+pub fn each_init_constructor() -> Synth2__ctx_type_4 {
+   return _ctx_type_4_init();
+}
+pub fn each(_ctx: &mut Synth2__ctx_type_4, n: i32) -> bool {
+   let mut ret: bool = (_ctx.count == 0);
+   _ctx.count = ((1 + _ctx.count) % n);
+   return ret;
+}
+
+pub fn near_zero(x: f32) -> bool {
+   return (f32::abs(x) < 0.02);
+}
+#[derive(Clone, Default)]
+pub struct Synth2__ctx_type_6 {
+   pub y1: f32,
+   pub x1: f32,
+}
+
+pub type Synth2_dcblock_type = Synth2__ctx_type_6;
+pub fn _ctx_type_6_init() -> Synth2__ctx_type_6 {
+   let mut _ctx: Synth2__ctx_type_6 = Synth2__ctx_type_6::default();
+   _ctx.y1 = 0.0;
+   _ctx.x1 = 0.0;
+   return _ctx;
+}
+
+pub fn dcblock_init_constructor() -> Synth2__ctx_type_6 {
+   return _ctx_type_6_init();
+}
+pub fn dcblock(_ctx: &mut Synth2__ctx_type_6, x0: f32) -> f32 {
+   let mut y0: f32 = (x0 + (- _ctx.x1) + (0.995 * _ctx.y1));
+   _ctx.x1 = x0;
+   _ctx.y1 = y0;
+   return y0;
+}
+
+#[derive(Clone, Default)]
+pub struct Synth2__ctx_type_7 {
+   pub x: f32,
+}
+
+pub type Synth2_smooth_type = Synth2__ctx_type_7;
+pub fn _ctx_type_7_init() -> Synth2__ctx_type_7 {
+   let mut _ctx: Synth2__ctx_type_7 = Synth2__ctx_type_7::default();
+   _ctx.x = 0.0;
+   return _ctx;
+}
+
+pub fn smooth_init_constructor() -> Synth2__ctx_type_7 {
+   return _ctx_type_7_init();
+}
+pub fn smooth(_ctx: &mut Synth2__ctx_type_7, input: f32) -> f32 {
+   _ctx.x = (_ctx.x + (0.005 * (input + (- _ctx.x))));
+   return _ctx.x;
+}
+
+#[derive(Clone, Default)]
+pub struct Synth2__ctx_type_8 {
+   pub pre_x: f32,
+}
+
+pub type Synth2_lpfilter_type = Synth2__ctx_type_8;
+pub fn _ctx_type_8_init() -> Synth2__ctx_type_8 {
+   let mut _ctx: Synth2__ctx_type_8 = Synth2__ctx_type_8::default();
+   _ctx.pre_x = 0.0;
+   return _ctx;
+}
+
+pub fn lpfilter_init_constructor() -> Synth2__ctx_type_8 {
+   return _ctx_type_8_init();
+}
+pub fn lpfilter(_ctx: &mut Synth2__ctx_type_8, x: f32) -> f32 {
+   let mut ret: f32 = (0.5 * (_ctx.pre_x + x));
+   _ctx.pre_x = x;
+   return ret;
+}
+
+pub fn pitch_to_rate(d: f32) -> f32 {
+   return (0.0001854 * f32::exp((0.0577623 * d)));
+}
+pub fn pulse_train(m: f32, phase: f32) -> f32 {
+   let mut pi_phase: f32 = (3.1415927 * phase);
+   let mut denominator1: f32 = f32::sin(pi_phase);
+   let mut tmp1: f32 = 0.0;
+   if near_zero(denominator1) {
+      tmp1 = 1.;
+   } else {
+      tmp1 = f32::sin((m * pi_phase));
+      tmp1 = (tmp1 / (denominator1 * m));
+   }
+   return tmp1;
+}
+
+#[derive(Clone, Default)]
+pub struct Synth2__ctx_type_11 {
+   pub state_triang: f32,
+   pub state_saw: f32,
+   pub state_pulse: f32,
+   pub rate: f32,
+   pub phase: f32,
+   pub output: f32,
+   pub m: f32,
+   pub _inst38a: Synth2__ctx_type_1,
+   pub _inst1153: Synth2__ctx_type_6,
+}
+
+pub type Synth2_osc_type = Synth2__ctx_type_11;
+pub fn _ctx_type_11_init() -> Synth2__ctx_type_11 {
+   let mut _ctx: Synth2__ctx_type_11 = Synth2__ctx_type_11::default();
+   _ctx.state_triang = 0.0;
+   _ctx.state_saw = 0.0;
+   _ctx.state_pulse = 0.0;
+   _ctx.rate = 0.0;
+   _ctx.phase = 0.0;
+   _ctx.output = 0.0;
+   _ctx.m = 0.0;
+   _ctx._inst38a = _ctx_type_1_init();
+   _ctx._inst1153 = _ctx_type_6_init();
+   return _ctx;
+}
+
+pub fn osc_init_constructor() -> Synth2__ctx_type_11 {
+   return _ctx_type_11_init();
+}
+pub fn osc(_ctx: &mut Synth2__ctx_type_11, pitch: f32, pw: f32, wave: f32) -> f32 {
+   let mut fixed_pitch: f32 = 0.0;
+   if (wave < 0.6666667) {
+      fixed_pitch = pitch;
+   } else {
+      fixed_pitch = (12. + pitch);
+   }
+   if change(&mut _ctx._inst38a,fixed_pitch) {
+      _ctx.rate = pitch_to_rate(fixed_pitch);
+      let mut p: f32 = (1. / _ctx.rate);
+      let mut maxHarmonics: f32 = f32::floor((0.5 * p));
+      _ctx.m = (1. + (2. * maxHarmonics));
+   }
+   let mut shift05: f32 = (0.5 + (0.49 * pw));
+   let mut shift: f32 = (_ctx.phase + shift05);
+   if (shift > 1.) {
+      shift = (-1. + shift);
+   }
+   let mut tmp1: f32 = pulse_train(_ctx.m,_ctx.phase);
+   let mut tmp2: f32 = pulse_train(_ctx.m,shift);
+   _ctx.phase = (_ctx.phase + _ctx.rate);
+   if (_ctx.phase > 1.) {
+      _ctx.phase = (-1. + _ctx.phase);
+   }
+   _ctx.state_pulse = clip_f32((tmp1 + (- tmp2) + (0.9995 * _ctx.state_pulse)),-1.,1.);
+   _ctx.state_saw = clip_f32(((0.5 * ((tmp1 + tmp2 + (-2. * _ctx.rate)) / shift05)) + (0.9995 * _ctx.state_saw)),-1.,1.);
+   _ctx.state_triang = clip_f32(((0.9995 * _ctx.state_triang) + (2. * _ctx.rate * _ctx.state_pulse)),-1.,1.);
+   if (wave < 0.3333334) {
+      _ctx.output = _ctx.state_pulse;
+   } else {
+      if (wave < 0.6666667) {
+         _ctx.output = (2. * _ctx.state_saw);
+      } else {
+         _ctx.output = (2. * _ctx.state_triang * (1. + pw));
+      }
+   }
+   _ctx.output = dcblock(&mut _ctx._inst1153,_ctx.output);
+   return clip_f32((0.25 * _ctx.output),-1.,1.);
+}
+
+#[derive(Clone, Default)]
+pub struct Synth2__ctx_type_12 {
+   pub dlow: f32,
+   pub dband: f32,
+}
+
+pub type Synth2_svf_step_type = Synth2__ctx_type_12;
+pub fn _ctx_type_12_init() -> Synth2__ctx_type_12 {
+   let mut _ctx: Synth2__ctx_type_12 = Synth2__ctx_type_12::default();
+   _ctx.dlow = 0.0;
+   _ctx.dband = 0.0;
+   return _ctx;
+}
+
+pub fn svf_step_init_constructor() -> Synth2__ctx_type_12 {
+   return _ctx_type_12_init();
+}
+pub fn svf_step(_ctx: &mut Synth2__ctx_type_12, input: f32, g: f32, q: f32, sel: i32) -> f32 {
+   let mut low: f32 = (_ctx.dlow + (_ctx.dband * g));
+   let mut high: f32 = (input + (- low) + (- (_ctx.dband * q)));
+   let mut band: f32 = (_ctx.dband + (g * high));
+   let mut notch: f32 = (high + low);
+   _ctx.dband = clip_f32(band,-1.,1.);
+   _ctx.dlow = clip_f32(low,-1.,1.);
+   let mut output: f32 = f32::default();
+   match sel {
+      0 => {
+         output = low;}
+      1 => {
+         output = high;}
+      2 => {
+         output = band;}
+    _ => {
+      output = notch;}
+   }
+   return output;
+}
+
+#[derive(Clone, Default)]
+pub struct Synth2__ctx_type_13 {
+   pub step: Synth2__ctx_type_12,
+   pub g: f32,
+   pub _inst18a: Synth2__ctx_type_1,
+}
+
+pub type Synth2_svf_type = Synth2__ctx_type_13;
+pub fn _ctx_type_13_init() -> Synth2__ctx_type_13 {
+   let mut _ctx: Synth2__ctx_type_13 = Synth2__ctx_type_13::default();
+   _ctx.step = _ctx_type_12_init();
+   _ctx.g = 0.0;
+   _ctx._inst18a = _ctx_type_1_init();
+   return _ctx;
+}
+
+pub fn svf_init_constructor() -> Synth2__ctx_type_13 {
+   return _ctx_type_13_init();
+}
+pub fn svf(_ctx: &mut Synth2__ctx_type_13, input: f32, mut fc: f32, mut q: f32, sel: i32) -> f32 {
+   fc = clip_f32(fc,0.0,1.);
+   q = clip_f32(q,0.0,1.);
+   let mut fix_q: f32 = (2. * (1. + (- q)));
+   if change(&mut _ctx._inst18a,fc) {
+      _ctx.g = (0.5 * fc);
+   }
+   let mut x1: f32 = svf_step(&mut _ctx.step,input,_ctx.g,fix_q,sel);
+   let mut x2: f32 = svf_step(&mut _ctx.step,input,_ctx.g,fix_q,sel);
+   return (0.5 * (x1 + x2));
+}
+
+#[derive(Clone, Default)]
+pub struct Synth2__ctx_type_14 {
+   pub phase: f32,
+   pub _inst3f2: Synth2__ctx_type_4,
+   pub _inst194: Synth2__ctx_type_3,
+}
+
+pub type Synth2_lfo_type = Synth2__ctx_type_14;
+pub fn _ctx_type_14_init() -> Synth2__ctx_type_14 {
+   let mut _ctx: Synth2__ctx_type_14 = Synth2__ctx_type_14::default();
+   _ctx.phase = 0.0;
+   _ctx._inst3f2 = _ctx_type_4_init();
+   _ctx._inst194 = _ctx_type_3_init();
+   return _ctx;
+}
+
+pub fn lfo_init_constructor() -> Synth2__ctx_type_14 {
+   return _ctx_type_14_init();
+}
+pub fn lfo(_ctx: &mut Synth2__ctx_type_14, f: f32, gate: bool) -> f32 {
+   let mut rate: f32 = (1.53e-05 + (0.0015259 * f));
+   if edge(&mut _ctx._inst194,gate) {
+      _ctx.phase = 0.0;
+   }
+   if each(&mut _ctx._inst3f2,4) {
+      _ctx.phase = (_ctx.phase + rate);
+   }
+   if (_ctx.phase > 1.) {
+      _ctx.phase = (-1. + _ctx.phase);
+   }
+   return (0.5 + f32::sin((6.2831854 * _ctx.phase)));
+}
+
+#[derive(Clone, Default)]
+pub struct Synth2__ctx_type_15 {
+   pub pre: i32,
+   pub notes: [i32; 4],
+   pub count: i32,
+}
+
+pub type Synth2_mono_noteOn_type = Synth2__ctx_type_15;
+pub fn _ctx_type_15_init() -> Synth2__ctx_type_15 {
+   let mut _ctx: Synth2__ctx_type_15 = Synth2__ctx_type_15::default();
+   _ctx.pre = 0;
+   _ctx.notes = [0; 4];
+   _ctx.count = 0;
+   return _ctx;
+}
+
+pub fn mono_note_on_init_constructor() -> Synth2__ctx_type_15 {
+   return _ctx_type_15_init();
+}
+pub fn mono_note_on(_ctx: &mut Synth2__ctx_type_15, n: i32) -> i32 {
+   if (_ctx.count < 4) {
+      set_i32(&mut _ctx.notes,_ctx.count,n);
+      _ctx.pre = n;
+      if (_ctx.count < 4) {
+         _ctx.count = (1 + _ctx.count);
+      }
+   }
+   return _ctx.pre;
+}
+
+pub type Synth2_mono_noteOff_type = Synth2__ctx_type_15;
+pub fn mono_note_off_init_constructor() -> Synth2__ctx_type_15 {
+   return _ctx_type_15_init();
+}
+pub fn mono_note_off(_ctx: &mut Synth2__ctx_type_15, n: i32) -> i32 {
+   let mut found: bool = false;
+   let mut pos: i32 = i32::default();
+   let mut i: i32 = 0;
+   if (_ctx.count == 0) {
+      return _ctx.pre;
+   }
+   while ((i < 4) && !(found)) {
+      if (get_i32(&_ctx.notes,i) == n) {
+         pos = i;
+         found = true;
+      }
+      i = (1 + i);
+   }
+   if found {
+      let mut k: i32 = (1 + pos);
+      while (k < 4) {
+         _ctx.notes[((-1) + k) as usize] = _ctx.notes[k as usize];
+         k = (1 + k);
+      }
+      if (found && (_ctx.count > 0)) {
+         _ctx.count = ((-1) + _ctx.count);
+         _ctx.pre = get_i32(&_ctx.notes,((-1) + _ctx.count));
+      }
+   }
+   return _ctx.pre;
+}
+
+pub type Synth2_mono_isGateOn_type = Synth2__ctx_type_15;
+pub fn mono_is_gate_on_init_constructor() -> Synth2__ctx_type_15 {
+   return _ctx_type_15_init();
+}
+pub fn mono_is_gate_on(_ctx: &mut Synth2__ctx_type_15) -> bool {
+   return (_ctx.count > 0);
+}
+#[derive(Clone, Default)]
+pub struct Synth2__ctx_type_16 {
+   pub wave: f32,
+   pub volume: f32,
+   pub res: f32,
+   pub pw: f32,
+   pub pitch: f32,
+   pub monoin: Synth2__ctx_type_15,
+   pub lfo_rate: f32,
+   pub lfo_amt: f32,
+   pub cut: f32,
+   pub amp_s: f32,
+   pub _inst412: Synth2__ctx_type_13,
+   pub _inst3f4: Synth2__ctx_type_7,
+   pub _inst261: Synth2__ctx_type_11,
+   pub _inst16a: Synth2__ctx_type_14,
+}
+
+pub type Synth2_process_type = Synth2__ctx_type_16;
+pub fn _ctx_type_16_init() -> Synth2__ctx_type_16 {
+   let mut _ctx: Synth2__ctx_type_16 = Synth2__ctx_type_16::default();
+   _ctx.wave = 0.0;
+   _ctx.volume = 0.0;
+   _ctx.res = 0.0;
+   _ctx.pw = 0.0;
+   _ctx.pitch = 0.0;
+   _ctx.monoin = _ctx_type_15_init();
+   _ctx.lfo_rate = 0.0;
+   _ctx.lfo_amt = 0.0;
+   _ctx.cut = 0.0;
+   _ctx.amp_s = 0.0;
+   _ctx._inst412 = _ctx_type_13_init();
+   _ctx._inst3f4 = _ctx_type_7_init();
+   _ctx._inst261 = _ctx_type_11_init();
+   _ctx._inst16a = _ctx_type_14_init();
+   default(&mut _ctx);
+   return _ctx;
+}
+
+pub fn process_init_constructor() -> Synth2__ctx_type_16 {
+   return _ctx_type_16_init();
+}
+pub fn process(_ctx: &mut Synth2__ctx_type_16, i: f32) -> f32 {
+   let mut gate: bool = mono_is_gate_on(&mut _ctx.monoin);
+   let mut lfo1: f32 = (_ctx.lfo_amt * lfo(&mut _ctx._inst16a,_ctx.lfo_rate,gate));
+   let mut o1: f32 = osc(&mut _ctx._inst261,_ctx.pitch,(_ctx.pw + lfo1),_ctx.wave);
+   let mut amp_env: f32 = f32::default();
+   let mut _if_5: f32 = f32::default();
+   if gate {
+      _if_5 = 1.;
+   } else {
+      _if_5 = 0.0;
+   }
+   amp_env = smooth(&mut _ctx._inst3f4,_if_5);
+   let mut output: f32 = (amp_env * svf(&mut _ctx._inst412,o1,_ctx.cut,_ctx.res,0));
+   return (_ctx.volume * output);
+}
+
+pub type Synth2_noteOn_type = Synth2__ctx_type_16;
+pub fn note_on_init_constructor() -> Synth2__ctx_type_16 {
+   return _ctx_type_16_init();
+}
+pub fn note_on(_ctx: &mut Synth2__ctx_type_16, note: i32, velocity: i32, channel: i32) -> () {
+   _ctx.pitch = i32_to_f32(mono_note_on(&mut _ctx.monoin,note));
+}
+pub type Synth2_noteOff_type = Synth2__ctx_type_16;
+pub fn note_off_init_constructor() -> Synth2__ctx_type_16 {
+   return _ctx_type_16_init();
+}
+pub fn note_off(_ctx: &mut Synth2__ctx_type_16, note: i32, channel: i32) -> () {
+   _ctx.pitch = i32_to_f32(mono_note_off(&mut _ctx.monoin,note));
+}
+pub type Synth2_controlChange_type = Synth2__ctx_type_16;
+pub fn control_change_init_constructor() -> Synth2__ctx_type_16 {
+   return _ctx_type_16_init();
+}
+pub fn control_change(_ctx: &mut Synth2__ctx_type_16, control: i32, value: i32, channel: i32) -> () {
+   let mut value_0_1: f32 = (0.0078741 * i32_to_f32(value));
+   let mut value_m1_1: f32 = (-1. + (2. * value_0_1));
+   if (control == 30) {
+      _ctx.volume = value_0_1;
+   }
+   if (control == 31) {
+      _ctx.wave = value_0_1;
+   }
+   if (control == 32) {
+      _ctx.pw = value_0_1;
+   }
+   if (control == 33) {
+      _ctx.lfo_rate = value_0_1;
+   }
+   if (control == 34) {
+      _ctx.lfo_amt = value_m1_1;
+   }
+   if (control == 35) {
+      _ctx.cut = value_0_1;
+   }
+   if (control == 36) {
+      _ctx.res = value_0_1;
+   }
+}
+
+pub type Synth2_default_type = Synth2__ctx_type_16;
+pub fn default_init_constructor() -> Synth2__ctx_type_16 {
+   return _ctx_type_16_init();
+}
+pub fn default(_ctx: &mut Synth2__ctx_type_16) -> () {
+   _ctx.volume = 1.;
+   _ctx.pw = 0.0;
+   _ctx.pitch = 42.;
+   _ctx.cut = 1.;
+   _ctx.res = 0.0;
+   _ctx.amp_s = 1.;
+   _ctx.lfo_amt = 0.5;
+   _ctx.lfo_rate = 0.0;
+}
+

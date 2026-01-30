@@ -1,0 +1,381 @@
+#![allow(unused)]
+#![allow(non_snake_case)]
+#![allow(non_upper_case_globals)]
+#![allow(non_camel_case_types)]
+#![allow(dead_code)]
+
+// Runtime helper functions
+#[inline]
+fn clip_f32(value: f32, min: f32, max: f32) -> f32 {
+    value.clamp(min, max)
+}
+
+#[inline]
+fn clip_i32(value: i32, min: i32, max: i32) -> i32 {
+    value.clamp(min, max)
+}
+
+#[inline]
+fn f32_to_i32(value: f32) -> i32 {
+    value as i32
+}
+
+#[inline]
+fn i32_to_f32(value: i32) -> f32 {
+    value as f32
+}
+
+#[inline]
+fn f64_to_i32(value: f64) -> i32 {
+    value as i32
+}
+
+#[inline]
+fn eps_f32() -> f32 {
+    f32::EPSILON
+}
+
+#[inline]
+fn pi_f32() -> f32 {
+    std::f32::consts::PI
+}
+
+#[inline]
+fn random_f32() -> f32 {
+    // Simple pseudo-random number generator (LCG)
+    // Note: This is not cryptographically secure, but suitable for audio/DSP
+    use std::cell::Cell;
+    thread_local! {
+        static SEED: Cell<u32> = Cell::new(0x12345678);
+    }
+    SEED.with(|seed| {
+        let s = seed.get();
+        let next = s.wrapping_mul(1103515245).wrapping_add(12345);
+        seed.set(next);
+        ((next >> 16) & 0x7fff) as f32 / 32768.0
+    })
+}
+
+#[inline]
+fn mac_f32(x: f32, y: f32, z: f32) -> f32 {
+    x + (y * z)
+}
+
+#[inline]
+fn msu_f32(x: f32, y: f32, z: f32) -> f32 {
+    -x + (y * z)
+}
+
+#[inline]
+fn samplerate_f32() -> f32 {
+    // Default sample rate - should be overridden in real applications
+    44100.0
+}
+
+#[inline]
+fn set_f32(a: &mut [f32], i: i32, v: f32) {
+    a[i as usize] = v;
+}
+
+#[inline]
+fn get_f32(a: &[f32], i: i32) -> f32 {
+    a[i as usize]
+}
+
+#[inline]
+fn set_i32(a: &mut [i32], i: i32, v: i32) {
+    a[i as usize] = v;
+}
+
+#[inline]
+fn get_i32(a: &[i32], i: i32) -> i32 {
+    a[i as usize]
+}
+
+#[inline]
+fn set_bool(a: &mut [bool], i: i32, v: bool) {
+    a[i as usize] = v;
+}
+
+#[inline]
+fn get_bool(a: &[bool], i: i32) -> bool {
+    a[i as usize]
+}
+
+#[derive(Clone, Default)]
+pub struct _tuple___real_real_real_real_real_real_real_real__ {
+   pub field_0: f32,
+   pub field_1: f32,
+   pub field_2: f32,
+   pub field_3: f32,
+   pub field_4: f32,
+   pub field_5: f32,
+   pub field_6: f32,
+   pub field_7: f32,
+}
+
+pub fn vel_to_c_v(vel: i32) -> f32 {
+   return (0.0078741 * i32_to_f32(vel));
+}
+#[derive(Clone, Default)]
+pub struct Gates__ctx_type_1 {
+   pub vel: [i32; 8],
+   pub gates_state_ret_7: f32,
+   pub gates_state_ret_6: f32,
+   pub gates_state_ret_5: f32,
+   pub gates_state_ret_4: f32,
+   pub gates_state_ret_3: f32,
+   pub gates_state_ret_2: f32,
+   pub gates_state_ret_1: f32,
+   pub gates_state_ret_0: f32,
+}
+
+pub type Gates_gates_noteOn_type = Gates__ctx_type_1;
+pub fn _ctx_type_1_init() -> Gates__ctx_type_1 {
+   let mut _ctx: Gates__ctx_type_1 = Gates__ctx_type_1::default();
+   _ctx.vel = [0; 8];
+   _ctx.gates_state_ret_7 = 0.0;
+   _ctx.gates_state_ret_6 = 0.0;
+   _ctx.gates_state_ret_5 = 0.0;
+   _ctx.gates_state_ret_4 = 0.0;
+   _ctx.gates_state_ret_3 = 0.0;
+   _ctx.gates_state_ret_2 = 0.0;
+   _ctx.gates_state_ret_1 = 0.0;
+   _ctx.gates_state_ret_0 = 0.0;
+   return _ctx;
+}
+
+pub fn gates_note_on_init_constructor() -> Gates__ctx_type_1 {
+   return _ctx_type_1_init();
+}
+pub fn gates_note_on(_ctx: &mut Gates__ctx_type_1, note: i32, velocity: i32) -> () {
+   if ((note >= 36) && (note <= 43)) {
+      let mut n: i32 = ((-36) + note);
+      set_i32(&mut _ctx.vel,n,velocity);
+   }
+}
+pub type Gates_gates_noteOff_type = Gates__ctx_type_1;
+pub fn gates_note_off_init_constructor() -> Gates__ctx_type_1 {
+   return _ctx_type_1_init();
+}
+pub fn gates_note_off(_ctx: &mut Gates__ctx_type_1, note: i32) -> () {
+   if ((note >= 36) && (note <= 43)) {
+      let mut n: i32 = ((-36) + note);
+      set_i32(&mut _ctx.vel,n,0);
+   }
+}
+pub type Gates_gates_state_type = Gates__ctx_type_1;
+pub fn gates_state_init_constructor() -> Gates__ctx_type_1 {
+   return _ctx_type_1_init();
+}
+pub fn gates_state(_ctx: &mut Gates__ctx_type_1) -> () {
+   let mut vel1: f32 = vel_to_c_v(get_i32(&_ctx.vel,0));
+   let mut vel2: f32 = vel_to_c_v(get_i32(&_ctx.vel,1));
+   let mut vel3: f32 = vel_to_c_v(get_i32(&_ctx.vel,2));
+   let mut vel4: f32 = vel_to_c_v(get_i32(&_ctx.vel,3));
+   let mut vel5: f32 = vel_to_c_v(get_i32(&_ctx.vel,4));
+   let mut vel6: f32 = vel_to_c_v(get_i32(&_ctx.vel,5));
+   let mut vel7: f32 = vel_to_c_v(get_i32(&_ctx.vel,6));
+   let mut vel8: f32 = vel_to_c_v(get_i32(&_ctx.vel,7));
+   _ctx.gates_state_ret_0 = vel1;
+   _ctx.gates_state_ret_1 = vel2;
+   _ctx.gates_state_ret_2 = vel3;
+   _ctx.gates_state_ret_3 = vel4;
+   _ctx.gates_state_ret_4 = vel5;
+   _ctx.gates_state_ret_5 = vel6;
+   _ctx.gates_state_ret_6 = vel7;
+   _ctx.gates_state_ret_7 = vel8;
+   return;
+}
+
+pub type Gates_gates_state_ret_0_type = Gates__ctx_type_1;
+pub fn gates_state_ret_0_init_constructor() -> Gates__ctx_type_1 {
+   return _ctx_type_1_init();
+}
+pub fn gates_state_ret_0(_ctx: &mut Gates__ctx_type_1) -> f32 {
+   return _ctx.gates_state_ret_0;
+}
+pub type Gates_gates_state_ret_1_type = Gates__ctx_type_1;
+pub fn gates_state_ret_1_init_constructor() -> Gates__ctx_type_1 {
+   return _ctx_type_1_init();
+}
+pub fn gates_state_ret_1(_ctx: &mut Gates__ctx_type_1) -> f32 {
+   return _ctx.gates_state_ret_1;
+}
+pub type Gates_gates_state_ret_2_type = Gates__ctx_type_1;
+pub fn gates_state_ret_2_init_constructor() -> Gates__ctx_type_1 {
+   return _ctx_type_1_init();
+}
+pub fn gates_state_ret_2(_ctx: &mut Gates__ctx_type_1) -> f32 {
+   return _ctx.gates_state_ret_2;
+}
+pub type Gates_gates_state_ret_3_type = Gates__ctx_type_1;
+pub fn gates_state_ret_3_init_constructor() -> Gates__ctx_type_1 {
+   return _ctx_type_1_init();
+}
+pub fn gates_state_ret_3(_ctx: &mut Gates__ctx_type_1) -> f32 {
+   return _ctx.gates_state_ret_3;
+}
+pub type Gates_gates_state_ret_4_type = Gates__ctx_type_1;
+pub fn gates_state_ret_4_init_constructor() -> Gates__ctx_type_1 {
+   return _ctx_type_1_init();
+}
+pub fn gates_state_ret_4(_ctx: &mut Gates__ctx_type_1) -> f32 {
+   return _ctx.gates_state_ret_4;
+}
+pub type Gates_gates_state_ret_5_type = Gates__ctx_type_1;
+pub fn gates_state_ret_5_init_constructor() -> Gates__ctx_type_1 {
+   return _ctx_type_1_init();
+}
+pub fn gates_state_ret_5(_ctx: &mut Gates__ctx_type_1) -> f32 {
+   return _ctx.gates_state_ret_5;
+}
+pub type Gates_gates_state_ret_6_type = Gates__ctx_type_1;
+pub fn gates_state_ret_6_init_constructor() -> Gates__ctx_type_1 {
+   return _ctx_type_1_init();
+}
+pub fn gates_state_ret_6(_ctx: &mut Gates__ctx_type_1) -> f32 {
+   return _ctx.gates_state_ret_6;
+}
+pub type Gates_gates_state_ret_7_type = Gates__ctx_type_1;
+pub fn gates_state_ret_7_init_constructor() -> Gates__ctx_type_1 {
+   return _ctx_type_1_init();
+}
+pub fn gates_state_ret_7(_ctx: &mut Gates__ctx_type_1) -> f32 {
+   return _ctx.gates_state_ret_7;
+}
+#[derive(Clone, Default)]
+pub struct Gates__ctx_type_2 {
+   pub process_ret_7: f32,
+   pub process_ret_6: f32,
+   pub process_ret_5: f32,
+   pub process_ret_4: f32,
+   pub process_ret_3: f32,
+   pub process_ret_2: f32,
+   pub process_ret_1: f32,
+   pub process_ret_0: f32,
+   pub gates: Gates__ctx_type_1,
+   pub channel_in: i32,
+}
+
+pub type Gates_process_type = Gates__ctx_type_2;
+pub fn _ctx_type_2_init() -> Gates__ctx_type_2 {
+   let mut _ctx: Gates__ctx_type_2 = Gates__ctx_type_2::default();
+   _ctx.process_ret_7 = 0.0;
+   _ctx.process_ret_6 = 0.0;
+   _ctx.process_ret_5 = 0.0;
+   _ctx.process_ret_4 = 0.0;
+   _ctx.process_ret_3 = 0.0;
+   _ctx.process_ret_2 = 0.0;
+   _ctx.process_ret_1 = 0.0;
+   _ctx.process_ret_0 = 0.0;
+   _ctx.gates = _ctx_type_1_init();
+   _ctx.channel_in = 0;
+   return _ctx;
+}
+
+pub fn process_init_constructor() -> Gates__ctx_type_2 {
+   return _ctx_type_2_init();
+}
+pub fn process(_ctx: &mut Gates__ctx_type_2, c: i32) -> () {
+   _ctx.channel_in = c;
+   gates_state(&mut _ctx.gates);
+   _ctx.process_ret_0 = gates_state_ret_0(&mut _ctx.gates);
+   _ctx.process_ret_1 = gates_state_ret_1(&mut _ctx.gates);
+   _ctx.process_ret_2 = gates_state_ret_2(&mut _ctx.gates);
+   _ctx.process_ret_3 = gates_state_ret_3(&mut _ctx.gates);
+   _ctx.process_ret_4 = gates_state_ret_4(&mut _ctx.gates);
+   _ctx.process_ret_5 = gates_state_ret_5(&mut _ctx.gates);
+   _ctx.process_ret_6 = gates_state_ret_6(&mut _ctx.gates);
+   _ctx.process_ret_7 = gates_state_ret_7(&mut _ctx.gates);
+   return;
+}
+
+pub type Gates_process_ret_0_type = Gates__ctx_type_2;
+pub fn process_ret_0_init_constructor() -> Gates__ctx_type_2 {
+   return _ctx_type_2_init();
+}
+pub fn process_ret_0(_ctx: &mut Gates__ctx_type_2) -> f32 {
+   return _ctx.process_ret_0;
+}
+pub type Gates_process_ret_1_type = Gates__ctx_type_2;
+pub fn process_ret_1_init_constructor() -> Gates__ctx_type_2 {
+   return _ctx_type_2_init();
+}
+pub fn process_ret_1(_ctx: &mut Gates__ctx_type_2) -> f32 {
+   return _ctx.process_ret_1;
+}
+pub type Gates_process_ret_2_type = Gates__ctx_type_2;
+pub fn process_ret_2_init_constructor() -> Gates__ctx_type_2 {
+   return _ctx_type_2_init();
+}
+pub fn process_ret_2(_ctx: &mut Gates__ctx_type_2) -> f32 {
+   return _ctx.process_ret_2;
+}
+pub type Gates_process_ret_3_type = Gates__ctx_type_2;
+pub fn process_ret_3_init_constructor() -> Gates__ctx_type_2 {
+   return _ctx_type_2_init();
+}
+pub fn process_ret_3(_ctx: &mut Gates__ctx_type_2) -> f32 {
+   return _ctx.process_ret_3;
+}
+pub type Gates_process_ret_4_type = Gates__ctx_type_2;
+pub fn process_ret_4_init_constructor() -> Gates__ctx_type_2 {
+   return _ctx_type_2_init();
+}
+pub fn process_ret_4(_ctx: &mut Gates__ctx_type_2) -> f32 {
+   return _ctx.process_ret_4;
+}
+pub type Gates_process_ret_5_type = Gates__ctx_type_2;
+pub fn process_ret_5_init_constructor() -> Gates__ctx_type_2 {
+   return _ctx_type_2_init();
+}
+pub fn process_ret_5(_ctx: &mut Gates__ctx_type_2) -> f32 {
+   return _ctx.process_ret_5;
+}
+pub type Gates_process_ret_6_type = Gates__ctx_type_2;
+pub fn process_ret_6_init_constructor() -> Gates__ctx_type_2 {
+   return _ctx_type_2_init();
+}
+pub fn process_ret_6(_ctx: &mut Gates__ctx_type_2) -> f32 {
+   return _ctx.process_ret_6;
+}
+pub type Gates_process_ret_7_type = Gates__ctx_type_2;
+pub fn process_ret_7_init_constructor() -> Gates__ctx_type_2 {
+   return _ctx_type_2_init();
+}
+pub fn process_ret_7(_ctx: &mut Gates__ctx_type_2) -> f32 {
+   return _ctx.process_ret_7;
+}
+pub type Gates_noteOn_type = Gates__ctx_type_2;
+pub fn note_on_init_constructor() -> Gates__ctx_type_2 {
+   return _ctx_type_2_init();
+}
+pub fn note_on(_ctx: &mut Gates__ctx_type_2, note: i32, velocity: i32, channel: i32) -> () {
+   if (_ctx.channel_in == channel) {
+      gates_note_on(&mut _ctx.gates,note,velocity);
+   }
+}
+pub type Gates_noteOff_type = Gates__ctx_type_2;
+pub fn note_off_init_constructor() -> Gates__ctx_type_2 {
+   return _ctx_type_2_init();
+}
+pub fn note_off(_ctx: &mut Gates__ctx_type_2, note: i32, channel: i32) -> () {
+   if (_ctx.channel_in == channel) {
+      gates_note_off(&mut _ctx.gates,note);
+   }
+}
+pub type Gates_controlChange_type = Gates__ctx_type_2;
+pub fn control_change_init_constructor() -> Gates__ctx_type_2 {
+   return _ctx_type_2_init();
+}
+pub fn control_change(_ctx: &mut Gates__ctx_type_2, control: i32, value: i32, channel: i32) -> () {
+}
+
+pub type Gates_default_type = Gates__ctx_type_2;
+pub fn default_init_constructor() -> Gates__ctx_type_2 {
+   return _ctx_type_2_init();
+}
+pub fn default(_ctx: &mut Gates__ctx_type_2) -> () {
+}
+
