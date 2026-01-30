@@ -179,4 +179,4 @@ let emptyAttr =
    }
 ;;
 
-let moduleName (file : string) : string = file |> Filename.basename |> Filename.chop_extension |> String.capitalize
+let moduleName (file : string) : string = file |> Filename.basename |> Filename.chop_extension |> String.capitalize_ascii

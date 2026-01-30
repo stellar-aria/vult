@@ -9,15 +9,15 @@
 <**/*.byte> or <**/*.d.byte> or <**/*.native> : package(containers), package(pla), package(ppx_deriving), package(result)
 
 # Link libraries for the Test executable
-<test/*.ml> : package(oUnit)
+<test/*.ml> : package(oUnit), use_str
 <test/*.byte> or <test/*.d.byte> or <test/*.native> : package(oUnit), package(str)
 
 # Link libraries and ppx for Js (js_of_ocaml) files
 <src/js/*.byte> : package(js_of_ocaml)
 <src/js/*.ml> : package(js_of_ocaml), package(js_of_ocaml-ppx)
 
-# Makes the bytecode debuggable and linking the custom runtime
-true : bin_annot,custom,debug
+# Makes the bytecode debuggable
+true : bin_annot,debug
 true : color(always)
 
 # Enables more warnings

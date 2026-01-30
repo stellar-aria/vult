@@ -34,7 +34,7 @@ let rec findModule (includes : string list) (module_name : string) : string opti
    | [] -> None
    | h :: t ->
       (* first checks an uncapitalized file *)
-      let file1 = Filename.concat h (String.uncapitalize module_name ^ ".vult") in
+      let file1 = Filename.concat h (String.uncapitalize_ascii module_name ^ ".vult") in
       if FileIO.exists file1
       then Some file1
       else (
