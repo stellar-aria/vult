@@ -73,6 +73,14 @@ let toFloat (n : float) : string =
    | _ -> Float.to_string n
 ;;
 
+let toFloatRust (n : float) : string =
+   match classify_float n with
+   | FP_normal -> if abs_float n < 1e-45 then "0.0" else Float.to_string n
+   | FP_subnormal -> "0.0"
+   | FP_zero -> "0.0"
+   | _ -> Float.to_string n
+;;
+
 let toFixed (n : float) : string =
    let () =
       if n > 32767.0 || n < -32768.0
@@ -460,11 +468,115 @@ module Lua = struct
    ;;
 end
 
+module Rust = struct
+   let keywords =
+      Replacements.makeKeywords
+         [ "as", "as_"
+         ; "break", "break_"
+         ; "const", "const_"
+         ; "continue", "continue_"
+         ; "crate", "crate_"
+         ; "do", "do_"
+         ; "else", "else_"
+         ; "enum", "enum_"
+         ; "extern", "extern_"
+         ; "false", "false_"
+         ; "fn", "fn_"
+         ; "for", "for_"
+         ; "if", "if_"
+         ; "impl", "impl_"
+         ; "in", "in_"
+         ; "let", "let_"
+         ; "loop", "loop_"
+         ; "match", "match_"
+         ; "mod", "mod_"
+         ; "move", "move_"
+         ; "mut", "mut_"
+         ; "pub", "pub_"
+         ; "ref", "ref_"
+         ; "return", "return_"
+         ; "self", "self_"
+         ; "Self", "Self_"
+         ; "static", "static_"
+         ; "struct", "struct_"
+         ; "super", "super_"
+         ; "trait", "trait_"
+         ; "true", "true_"
+         ; "type", "type_"
+         ; "unsafe", "unsafe_"
+         ; "use", "use_"
+         ; "where", "where_"
+         ; "while", "while_"
+         ; "async", "async_"
+         ; "await", "await_"
+         ; "dyn", "dyn_"
+         ]
+   ;;
+
+   let types = Replacements.makeTypes [ "real", "f32"; "unit", "()"; "bool", "bool"; "int", "i32" ]
+
+   let cast =
+      Replacements.makeCasts [ ("f32", "i32"), "f32_to_i32"; ("i32", "f32"), "i32_to_f32"; ("f64", "i32"), "f64_to_i32" ]
+   ;;
+
+   let op_to_fun = Replacements.makeOperators []
+
+   let op_to_op =
+      Replacements.makeOperators [ ("<>", "f32"), "!="; ("<>", "i32"), "!="; ("<>", "bool"), "!="; ("<>", "f64"), "!=" ]
+   ;;
+
+   let fun_to_fun =
+      Replacements.makeFunctions
+         [ (* Rust uses f32 methods for most math functions *)
+            ("abs", "f32"), "f32::abs"
+          ; ("exp", "f32"), "f32::exp"
+          ; ("log10", "f32"), "f32::log10"
+          ; ("log", "f32"), "f32::ln"
+          ; ("floor", "f32"), "f32::floor"
+          ; ("max", "f32"), "f32::max"
+          ; ("min", "f32"), "f32::min"
+          ; ("sin", "f32"), "f32::sin"
+          ; ("cos", "f32"), "f32::cos"
+          ; ("tan", "f32"), "f32::tan"
+          ; ("tanh", "f32"), "f32::tanh"
+          ; ("cosh", "f32"), "f32::cosh"
+          ; ("sinh", "f32"), "f32::sinh"
+          ; ("sqrt", "f32"), "f32::sqrt"
+          ; ("pow", "f32"), "f32::powf" (* Runtime helper functions *)
+          ; ("mac", "f32"), "mac_f32"
+          ; ("msu", "f32"), "msu_f32"
+          ; ("clip", "f32"), "clip_f32"
+          ; ("clip", "i32"), "clip_i32"
+          ; ("eps", "f32"), "eps_f32"
+          ; ("pi", "f32"), "pi_f32"
+          ; ("random", "f32"), "random_f32"
+          ; ("samplerate", "f32"), "samplerate_f32"
+          ; ("set", "f32"), "set_f32"
+          ; ("set", "i32"), "set_i32"
+          ; ("set", "bool"), "set_bool"
+          ; ("get", "f32"), "get_f32"
+          ; ("get", "i32"), "get_i32"
+          ; ("get", "bool"), "get_bool"
+          ; ("not", "bool"), "!"
+         ]
+   ;;
+
+   let array_init = Replacements.makeArrayInitializations []
+   let array_copy = Replacements.makeArrayCopy []
+   let real_string = Replacements.makeRealToString [ "f32", toFloatRust ]
+
+   (* This is the default selection of replacements *)
+   let replacements =
+      Replacements.{ keywords; types; cast; op_to_fun; op_to_op; fun_to_fun; array_init; real_string; array_copy }
+   ;;
+end
+
 let initialize () =
    Replacements.registerReplacements "default" Default.replacements;
    Replacements.registerReplacements "float" Default.replacements;
    Replacements.registerReplacements "fixed" FixedPoint.replacements;
    Replacements.registerReplacements "js" JavaScript.replacements;
    Replacements.registerReplacements "lua" Lua.replacements;
-   Replacements.registerReplacements "java" Java.replacements
+   Replacements.registerReplacements "java" Java.replacements;
+   Replacements.registerReplacements "rust" Rust.replacements
 ;;

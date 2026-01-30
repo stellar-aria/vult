@@ -26,7 +26,7 @@ open Prog
 open Args
 open Tcommon;;
 
-Float.reduce_precision := true
+Float.reduce_precision := true;;
 
 let test_directory = Filename.concat initial_dir "test"
 let in_test_directory path = Filename.concat test_directory path
@@ -429,6 +429,7 @@ module CliTest = struct
          | "js" -> "-jscode", [ ".js", ".js.base" ]
          | "lua" -> "-luacode", [ ".lua", ".lua.base" ]
          | "java" -> "-javacode vult.com", [ ".java", ".java.base" ]
+         | "rust" -> "-rustcode", [ ".rs", ".rs.base" ]
          | _ -> failwith "Unknown target to run test"
       in
       let includes_flags = List.map (fun a -> "-i " ^ a) includes |> String.concat " " in
@@ -461,6 +462,7 @@ module CliTest = struct
          | "js" -> { args with code = JSCode }, [ ".js", ".js.base" ]
          | "lua" -> { args with code = LuaCode }, [ ".lua", ".lua.base" ]
          | "java" -> { args with code = JavaCode; prefix = "vult.com" }, [ ".java", ".java.base" ]
+         | "rust" -> { args with code = RustCode }, [ ".rs", ".rs.base" ]
          | _ -> failwith "Unknown target to run test"
       in
       let args = { args with output = basefile; files = [ File fullfile ] } in
@@ -619,6 +621,7 @@ let suite =
         ; CliTest.get all_files Native "js"
         ; CliTest.get all_files Native "lua"
         ; CliTest.get all_files Native "java"
+        ; CliTest.get all_files Native "rust"
         ; CliTest.get all_files Node "float"
         ; CliTest.get all_files Node "fixed"
         ; CliTest.get all_files Node "js"

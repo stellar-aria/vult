@@ -43,6 +43,7 @@ type code =
    | JSCode
    | LuaCode
    | JavaCode
+   | RustCode
 [@@deriving show, eq, ord]
 
 (** Stores the options passed to the command line *)

@@ -237,7 +237,7 @@ let generateJS (args : args) (params : params) (used : used_function Maps.IdMap.
    CodeJs.print params clike_stmts
 ;;
 
-(* Generates the JS code if the flag was passed *)
+(* Generates the Lua code if the flag was passed *)
 let generateLua (args : args) (params : params) (used : used_function Maps.IdMap.t) (stmts : Prog.stmt list)
    : (Pla.t * FileKind.t) list
    =
@@ -245,6 +245,16 @@ let generateLua (args : args) (params : params) (used : used_function Maps.IdMap
    (* Converts the statements to Code form *)
    let clike_stmts = ProgToCode.convert cparams stmts in
    CodeLua.print params clike_stmts
+;;
+
+(* Generates the Rust code if the flag was passed *)
+let generateRust (args : args) (params : params) (used : used_function Maps.IdMap.t) (stmts : Prog.stmt list)
+   : (Pla.t * FileKind.t) list
+   =
+   let cparams = makeParams args params used in
+   (* Converts the statements to Code form *)
+   let clike_stmts = ProgToCode.convert cparams stmts in
+   CodeRust.print params clike_stmts
 ;;
 
 let checksForVCVPrototype (config : config) (args : args) =
@@ -299,13 +309,13 @@ let checksForVCVPrototype (config : config) (args : args) =
 let checkConfig (config : config) (args : args) =
    let () = checksForVCVPrototype config args in
    if (args.code = CCode && args.template <> "default" && args.template <> "arduino")
-   || (args.code = LuaCode && args.template = "default")
-   || args.code = JSCode
+      || (args.code = LuaCode && args.template = "default")
+      || args.code = JSCode
    then
       if config.process_found = false
-      || config.noteon_inputs = []
-      || config.noteoff_inputs = []
-      || config.controlchange_inputs = []
+         || config.noteon_inputs = []
+         || config.noteoff_inputs = []
+         || config.controlchange_inputs = []
       then (
          let msg =
             Pla.print
@@ -327,6 +337,7 @@ let replacements args =
    | JavaCode -> "java"
    | JSCode -> "js"
    | LuaCode -> "lua"
+   | RustCode -> "rust"
    | CCode -> args.real
    | _ -> "default"
 ;;
@@ -365,6 +376,7 @@ let generateCode (parser_results : parser_results list) (args : args) : (Pla.t *
       let params_c = createParameters stmts args in
       let params_js = createParameters stmts { args with real = "js" } in
       let params_lua = createParameters stmts { args with real = "lua" } in
+      let params_rust = createParameters stmts { args with real = "rust" } in
       (* Calls the code generation  *)
       let all_stmts = List.flatten (List.map (fun a -> a.presult) stmts) in
       match args.code with
@@ -372,6 +384,7 @@ let generateCode (parser_results : parser_results list) (args : args) : (Pla.t *
       | CCode -> generateC args params_c used all_stmts
       | JavaCode -> generateJava args params_c used all_stmts
       | JSCode -> generateJS args params_js used all_stmts
-      | LuaCode -> generateLua args params_lua used all_stmts)
+      | LuaCode -> generateLua args params_lua used all_stmts
+      | RustCode -> generateRust args params_rust used all_stmts)
    else []
 ;;
